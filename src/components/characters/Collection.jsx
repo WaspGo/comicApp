@@ -22,7 +22,20 @@ class Collection extends Component {
 
   componentDidMount() {
     this.onRequest();
+    window.addEventListener("scrollend", this.onScroll);
   }
+
+  componentWillUnmount() {
+    window.removeEventListener("scrollend", this.onScroll);
+  }
+
+  onScroll = () => {
+    const scrollPosition = window.innerHeight + window.scrollY;
+    const threshold = document.documentElement.scrollHeight - 30;
+    if (scrollPosition >= threshold) {
+      this.onRequest(this.state.offset);
+    }
+  };
 
   onError = () => {
     this.setState({
@@ -32,7 +45,10 @@ class Collection extends Component {
     });
   };
 
-  onRequest = (offset) => {
+  onRequest = (offset = this.state.offset) => {
+    if (this.state.newItemLoading || this.state.charEnded) {
+      return;
+    }
     this.onCharListLoading();
     this.comicService
       .getAllCharacters(offset)
